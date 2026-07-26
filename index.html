@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Alfredo's Virtual Assistant (Demo)</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <header class="app-header">
+    <div class="header-content">
+      <div class="logo" aria-hidden="true">🍝</div>
+      <div class="header-text">
+        <h1>Alfredo's Virtual Assistant</h1>
+        <p class="subtitle">A demonstration chat assistant for Alfredo's Italian Kitchen — Somerville, MA</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="disclaimer">
+    <strong>Demo notice:</strong> This is an independent, unofficial demonstration built to show how a
+    restaurant chatbot could work. It is <strong>not affiliated with, endorsed by, or operated by</strong>
+    Alfredo's Italian Kitchen. All responses below are pre-written for this demo, and any contact details
+    shown are placeholders — please don't rely on them.
+  </div>
+
+  <main class="chat-shell">
+
+    <div class="chat-window" id="chatWindow" aria-live="polite" role="log">
+      <!-- messages are injected here by script.js -->
+    </div>
+
+    <div class="suggestions" id="suggestions" aria-label="Suggested questions">
+      <button class="suggestion-btn" data-question="Where are you located?">📍 Location</button>
+      <button class="suggestion-btn" data-question="What is your phone number?">☎️ Phone number</button>
+      <button class="suggestion-btn" data-question="Can I order online?">🛒 Order online</button>
+      <button class="suggestion-btn" data-question="Tell me about your pizza.">🍕 Pizza</button>
+      <button class="suggestion-btn" data-question="What subs and sandwiches do you have?">🥪 Subs &amp; sandwiches</button>
+      <button class="suggestion-btn" data-question="What salads and appetizers do you have?">🥗 Salads &amp; apps</button>
+      <button class="suggestion-btn" data-question="What pasta and dinner plates do you serve?">🍝 Pasta &amp; dinners</button>
+      <button class="suggestion-btn" data-question="I need to talk to a person.">🙋 Talk to an employee</button>
+    </div>
+
+    <form class="chat-input-row" id="chatForm">
+      <input
+        type="text"
+        id="userInput"
+        placeholder="Ask a question, e.g. 'Do you have gluten-free pasta?'"
+        aria-label="Type your message"
+        autocomplete="off"
+      />
+      <button type="submit" id="sendBtn">Send</button>
+    </form>
+
+    <div class="call-banner">
+      <span class="call-banner-text">Can't find what you need here?</span>
+      <a href="tel:+16176237746" class="call-btn">📞 Call the Restaurant</a>
+    </div>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>Independent demo project — built with plain HTML, CSS &amp; JavaScript. No external API calls, no data leaves your browser.</p>
+    <p>Not affiliated with Alfredo's Italian Kitchen.</p>
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
