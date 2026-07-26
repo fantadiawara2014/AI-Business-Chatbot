@@ -1,5 +1,4 @@
 # AI-Business-Chatbot
-# AI Business Chatbot
 
 An intelligent customer service chatbot designed for small businesses.
 
