@@ -4,21 +4,24 @@ A single-page, front-end-only demo of a customer-service chatbot for **Alfredo's
 Italian Kitchen** in Somerville, MA.
 
 > **Independent demonstration project.** This is not affiliated with, endorsed
-> by, or operated by Alfredo's Italian Kitchen. It's a sample built to show how
-> a simple restaurant chatbot could work.
+> by, or operated by Alfredo's Italian Kitchen, and this project has not been
+> approved or adopted by Alfredo's. It's a sample built to show how a simple
+> restaurant chatbot could work.
 
 ## What this is
 
 - A polished, restaurant-styled chat UI built with plain **HTML, CSS, and JavaScript**.
 - **No API calls, no backend, no cost to run.** All responses are pre-written
   local content matched with simple keyword logic in `script.js`.
-- Answers common questions about location, phone number, online ordering, and
-  menu categories (pizza, subs/sandwiches, salads/appetizers, pasta/dinner
-  plates), plus how to reach a real employee.
-- Deliberately **refuses to guess** about hours, allergens/gluten-free prep,
-  delivery areas, prices, refunds, ingredient substitutions, or current
-  availability — for all of these it tells the customer to confirm directly
-  with the restaurant, and surfaces a "Call the Restaurant" option.
+- Answers common questions about location, hours, phone number, online
+  ordering, menu categories (Pizza and Salads, Dinner, Pasta), confirmed
+  pizza/salad/pasta/vegetarian/seafood/dessert items, and catering, plus how
+  to reach a real employee.
+- Deliberately **refuses to guess** about delivery, kids meals, parking,
+  payment methods, vegan/gluten-free/allergen prep, prices, refunds,
+  ingredient substitutions, or current availability — for all of these it
+  tells the customer to confirm directly with the restaurant, and surfaces a
+  "Call the Restaurant" option.
 
 See `knowledge-base.md` for the full list of topics and how matching works.
 
@@ -51,22 +54,30 @@ No build step or server required. Options:
 
    then visit `http://localhost:8000`.
 
-## Important: placeholder data
+## Confirmed restaurant info
 
-`script.js` includes a `RESTAURANT_INFO` object at the top. The **phone number**
-is verified: (617) 623-7746. The **address** and **online ordering** note are
-still placeholders — they are **not real values** — so the demo is fully
-functional out of the box.
+`script.js` includes `RESTAURANT_INFO`, `HOURS`, and `MENU_ITEMS` at the
+top, containing confirmed information for this demo:
 
-Before this is ever shown to real customers or used to represent the actual
-restaurant, replace the remaining placeholders in `RESTAURANT_INFO` with
-verified, current information supplied by Alfredo's Italian Kitchen.
+- **Address** — 284 Broadway, Somerville, MA 02145
+- **Phone** — (617) 623-7746
+- **Online ordering / website** — https://alfredosomerville.com/
+- **Hours** — Monday–Thursday & Sunday 10:30 AM–10:00 PM, Friday 10:30 AM–3:00 AM, Saturday 10:30 AM–3:30 AM
+- **Menu categories** — Pizza and Salads, Dinner, Pasta
+- **Menu items** — confirmed pizza, salad, pasta, vegetarian, seafood, and dessert items
+- **Catering** — confirmed to offer catering appetizers, salads, hot trays, and pasta
+
+Anything not listed above (specific ingredients, prices, delivery areas, kids
+meals, parking, payment methods, allergens, etc.) is **not** confirmed, and
+the bot is intentionally built to defer those questions to a phone call
+instead of guessing. See `knowledge-base.md` for the full breakdown.
 
 ## Customizing
 
 - **Add or edit answers:** update the `KNOWLEDGE_BASE` (safe to answer) or
   `OUT_OF_SCOPE` (must defer to a phone call) arrays in `script.js`. See
   `knowledge-base.md` for the pattern.
+- **Add or edit menu items:** update the `MENU_ITEMS` object in `script.js`.
 - **Change contact info:** edit `RESTAURANT_INFO` in `script.js` and the
   `tel:` links in `index.html`.
 - **Restyle:** all visual styling lives in `styles.css`.

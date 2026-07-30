@@ -1,26 +1,91 @@
 /* =========================================================================
    Alfredo's Virtual Assistant — DEMO ONLY
    ---------------------------------------------------------------------
-   Independent, unofficial demonstration. Not affiliated with or approved
-   by Alfredo's Italian Kitchen. All answers below are pre-written local
+   Independent, unofficial demonstration. Not affiliated with, endorsed by,
+   or operated by Alfredo's Italian Kitchen — this project has not been
+   approved or adopted by Alfredo's. All answers below are pre-written local
    content — there is no API call and no data leaves the browser.
 
-   RESTAURANT_INFO values are PLACEHOLDERS. Before using this for a real
-   restaurant, replace them with verified, up-to-date information.
+   Contact details, hours, and menu categories below have been confirmed
+   for this demo. Anything not covered here defers to a phone call rather
+   than guessing.
    ========================================================================= */
 
 const RESTAURANT_INFO = {
   name: "Alfredo's Italian Kitchen",
   city: "Somerville, MA",
-  address: "[Placeholder address — replace with the restaurant's real street address in Somerville, MA]",
+  address: "284 Broadway, Somerville, MA 02145",
   phone: "(617) 623-7746",
   phoneHref: "+16176237746",
-  orderingNote: "[Placeholder — replace with the real online ordering link, e.g. the restaurant's website or a delivery platform page]",
+  website: "https://alfredosomerville.com/",
 };
+
+const MENU_CATEGORIES = ["Pizza and Salads", "Dinner", "Pasta"];
+
+const HOURS = [
+  { day: "Monday", hours: "10:30 AM–10:00 PM" },
+  { day: "Tuesday", hours: "10:30 AM–10:00 PM" },
+  { day: "Wednesday", hours: "10:30 AM–10:00 PM" },
+  { day: "Thursday", hours: "10:30 AM–10:00 PM" },
+  { day: "Friday", hours: "10:30 AM–3:00 AM" },
+  { day: "Saturday", hours: "10:30 AM–3:30 AM" },
+  { day: "Sunday", hours: "10:30 AM–10:00 PM" },
+];
+
+function getWeeklyHoursText() {
+  return HOURS.map((h) => `${h.day}: ${h.hours}`).join("\n");
+}
+
+function getTodayHours() {
+  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const todayName = dayNames[new Date().getDay()];
+  const todayEntry = HOURS.find((h) => h.day === todayName);
+  return todayEntry.hours;
+}
+
+/* -------------------------------------------------------------------------
+   Confirmed menu items, grouped by category. Used to build the chat
+   responses below. Lists are trimmed to a representative sample in
+   responses to keep chat bubbles concise — see `sample()`.
+   ------------------------------------------------------------------------- */
+const MENU_ITEMS = {
+  pizza: [
+    "Cheese and Tomato Sauce Pizza", "Buffalo Pizza", "BBQ Pizza", "Steak and Cheese Pizza",
+    "Hawaiian Pizza", "Veggie Pizza", "Margherita Pizza", "Bianco Pizza", "Four Cheese Pizza",
+    "Alfredo Pizza", "Shrimp Scampi Pizza", "Meat Lover's Pizza", "Chicken Fajita Pizza",
+    "Mama Maria Pizza", "Caliente Pizza", "Primavera Pizza", "Deluxe Pizza", "Mediterranean Pizza",
+  ],
+  salads: [
+    "Garden Salad", "Caesar Salad", "Greek Salad", "Chef Salad", "Antipasto Salad",
+    "Tuna Salad", "Chicken Salad", "Buffalo Chicken Salad", "Caprese Salad",
+  ],
+  pasta: [
+    "Pasta with Marinara Sauce", "Meatball Parmigiana Pasta", "Sausage Parmigiana Pasta",
+    "Eggplant Parmigiana Pasta", "Chicken Parmigiana Pasta", "Veal Parmigiana Pasta",
+    "Cheese Lasagna", "Toasted Ravioli", "Stuffed Shells", "Manicotti", "Scampi Style Pasta",
+    "Alfredo Style Pasta", "Chicken, Ziti and Broccoli", "Chicken Cacciatore", "Chicken Piccata Pasta",
+    "Chicken Venetian Pasta", "Chicken Abruzzo Pasta", "Chicken Siciliana Pasta",
+    "Chicken Saltimbocca Pasta", "Shrimp Marinara", "Carbonara Style Pasta", "Pasta Primavera", "Baked Ziti",
+  ],
+  vegetarian: [
+    "Veggie Pizza", "Margherita Pizza", "Bianco Pizza", "Four Cheese Pizza", "Mediterranean Pizza",
+    "Veggie Calzone", "Eggplant Parmigiana Calzone", "Veggie Deluxe sub or wrap", "Greek Wrap",
+    "Vegetarian Wrap", "Garden Salad", "Caesar Salad", "Greek Salad", "Pasta with Marinara Sauce",
+    "Cheese Lasagna", "Toasted Ravioli", "Stuffed Shells", "Manicotti", "Alfredo Style Pasta",
+    "Pasta Primavera", "Baked Ziti",
+  ],
+  desserts: ["Chocolate Cake", "Cheesecake", "Tiramisu", "Carrot Cake", "Pistachio Tiramisu"],
+  seafood: ["Shrimp Scampi Pizza", "Shrimp Marinara"],
+};
+
+function sample(items, count) {
+  return items.slice(0, count).join(", ");
+}
 
 /* -------------------------------------------------------------------------
    Knowledge base: topics the bot IS allowed to answer confidently.
-   Each entry has keyword triggers and a fixed response.
+   Each entry has keyword triggers, a response (string or a function that
+   returns a string), and an optional cta ("call" | "order" | null).
    ------------------------------------------------------------------------- */
 const KNOWLEDGE_BASE = [
   {
@@ -28,61 +93,113 @@ const KNOWLEDGE_BASE = [
     keywords: ["hello", "hi", "hey", "good morning", "good afternoon", "good evening"],
     response:
       `Hi there! 👋 I'm the (demo) virtual assistant for ${RESTAURANT_INFO.name} in ${RESTAURANT_INFO.city}. ` +
-      `I can help with questions about our location, phone number, online ordering, and our menu — like pizza, subs, salads, appetizers, and pasta. What can I help with?`,
+      `I can help with our location, hours, phone number, online ordering, and menu categories — ${MENU_CATEGORIES.join(", ")}. What can I help with?`,
+    cta: null,
   },
   {
     topic: "location",
-    keywords: ["location", "address", "where are you", "where is", "directions", "find you"],
-    response:
-      `We're located in ${RESTAURANT_INFO.city}. ${RESTAURANT_INFO.address}\n\n` +
-      `(This is a demo — please confirm the exact address by calling the restaurant before visiting.)`,
+    keywords: ["location", "address", "where are you", "where is", "directions", "find you", "located"],
+    response: `We're located at ${RESTAURANT_INFO.address}.`,
+    cta: null,
+  },
+  {
+    topic: "hours",
+    keywords: ["hours", "open", "close", "closing", "opening time", "what time"],
+    response: (text) => {
+      if (text.includes("today")) {
+        return `Today's hours are ${getTodayHours()}.`;
+      }
+      return `Here are our hours:\n${getWeeklyHoursText()}`;
+    },
+    cta: null,
   },
   {
     topic: "phone",
     keywords: ["phone", "number", "call you", "telephone", "contact number"],
-    response:
-      `You can reach ${RESTAURANT_INFO.name} at ${RESTAURANT_INFO.phone}.`,
+    response: `You can reach ${RESTAURANT_INFO.name} at ${RESTAURANT_INFO.phone}.`,
+    cta: "call",
   },
   {
     topic: "ordering",
-    keywords: ["order online", "online order", "order ahead", "place an order", "delivery app", "doordash", "ubereats", "grubhub", "website order"],
+    keywords: ["order online", "online order", "order ahead", "place an order", "how can i order", "website order"],
+    response: `You can order online anytime at ${RESTAURANT_INFO.website}.`,
+    cta: "order",
+  },
+  {
+    topic: "menu-categories",
+    keywords: ["menu categories", "menu category", "what's on the menu", "whats on the menu", "categories"],
     response:
-      `Yes — online ordering is typically available for pickup (and sometimes delivery through third-party apps). ` +
-      `${RESTAURANT_INFO.orderingNote}\n\nFor the current ordering link, please check the restaurant's official channels or give them a call.`,
+      `Our menu is organized into three categories: ${MENU_CATEGORIES.join(", ")}. ` +
+      `You can view the full menu and order online at ${RESTAURANT_INFO.website}.`,
+    cta: "order",
+  },
+  {
+    topic: "vegetarian",
+    keywords: ["vegetarian"],
+    response:
+      `We have several vegetarian options, including ${sample(MENU_ITEMS.vegetarian, 6)}, and more. ` +
+      `Please call Alfredo's at ${RESTAURANT_INFO.phone} to confirm ingredients, substitutions, cross-contact, and preparation for dietary restrictions.`,
+    cta: "call",
   },
   {
     topic: "pizza",
-    keywords: ["pizza", "pizzas", "slice", "cheese pizza", "pepperoni"],
+    keywords: ["pizza", "pizzas", "slice"],
     response:
-      `We serve classic Italian-American pizza — think cheese, pepperoni, and specialty pies with a variety of toppings, by the slice or whole pie. ` +
-      `Exact varieties and current specials can change, so for today's full pizza menu it's best to confirm with the restaurant directly.`,
-  },
-  {
-    topic: "subs",
-    keywords: ["sub", "subs", "sandwich", "sandwiches", "hoagie", "grinder"],
-    response:
-      `We offer a range of Italian subs and sandwiches — classics like meatball, chicken parm, and Italian cold cuts are typical menu staples. ` +
-      `For the full, current sub and sandwich lineup, please check with the restaurant.`,
+      `Yes! We offer pizzas like ${sample(MENU_ITEMS.pizza, 6)}, and more. Call ${RESTAURANT_INFO.phone} for the full menu.`,
+    cta: "order",
   },
   {
     topic: "salads",
-    keywords: ["salad", "salads", "appetizer", "appetizers", "starter", "starters", "app"],
+    keywords: ["salad", "salads"],
     response:
-      `We have salads (like garden or Caesar-style) and Italian appetizers such as garlic bread, mozzarella sticks, or fried calamari as common options. ` +
-      `For the exact current selection, please confirm with the restaurant.`,
+      `Yes! Our salads include ${sample(MENU_ITEMS.salads, 6)}, and more — many available with grilled chicken or steak tips. ` +
+      `Call ${RESTAURANT_INFO.phone} for the full list.`,
+    cta: "order",
   },
   {
     topic: "pasta",
-    keywords: ["pasta", "spaghetti", "ziti", "fettuccine", "lasagna", "dinner plate", "dinner plates", "entree", "entrees", "baked ziti", "penne"],
+    keywords: ["pasta", "pastas"],
     response:
-      `Our dinner menu includes classic Italian pasta plates — think spaghetti, baked ziti, and other traditional entrees, usually served with sides like bread or salad. ` +
-      `For the full, current pasta and dinner menu, please confirm directly with the restaurant.`,
+      `Yes! Our pasta dishes include ${sample(MENU_ITEMS.pasta, 7)}, and more. Call ${RESTAURANT_INFO.phone} for the full menu.`,
+    cta: "order",
+  },
+  {
+    topic: "dinner",
+    keywords: ["dinner"],
+    response:
+      `Yes, we serve Dinner — it's one of our menu categories. For the full dinner menu, ` +
+      `order online at ${RESTAURANT_INFO.website} or call us at ${RESTAURANT_INFO.phone}.`,
+    cta: "order",
+  },
+  {
+    topic: "seafood",
+    keywords: ["seafood", "shrimp", "fish"],
+    response:
+      `Yes, we have a few seafood dishes, like ${MENU_ITEMS.seafood.join(" and ")}. ` +
+      `Call ${RESTAURANT_INFO.phone} or order online for the full menu.`,
+    cta: "order",
+  },
+  {
+    topic: "desserts",
+    keywords: ["dessert", "desserts", "sweet", "sweets"],
+    response:
+      `Yes! We offer desserts like ${MENU_ITEMS.desserts.join(", ")}. Call ${RESTAURANT_INFO.phone} or order online for availability.`,
+    cta: "order",
+  },
+  {
+    topic: "catering",
+    keywords: ["catering", "cater", "large order", "party order", "event order"],
+    response:
+      `We offer catering appetizers, salads, hot trays, and pasta. For availability, quantities, pricing, and advance ordering, ` +
+      `please call Alfredo's at ${RESTAURANT_INFO.phone}.`,
+    cta: "call",
   },
   {
     topic: "employee",
-    keywords: ["talk to a person", "speak to someone", "human", "employee", "manager", "staff", "real person", "talk to someone"],
+    keywords: ["talk to a person", "speak to someone", "human", "employee", "manager", "staff", "real person", "talk to someone", "speak with"],
     response:
       `Of course! This demo bot can't connect you to a live person, but the fastest way to reach the team at ${RESTAURANT_INFO.name} is by phone: ${RESTAURANT_INFO.phone}.`,
+    cta: "call",
   },
 ];
 
@@ -92,54 +209,55 @@ const KNOWLEDGE_BASE = [
    ------------------------------------------------------------------------- */
 const OUT_OF_SCOPE = [
   {
-    topic: "hours",
-    keywords: ["hours", "open", "close", "closing", "opening time", "what time"],
-    response:
-      `I don't have reliable, up-to-date hours to share in this demo, and I don't want to guess. ` +
-      `Please call the restaurant to confirm today's hours.`,
+    topic: "delivery",
+    keywords: ["deliver", "doordash", "ubereats", "grubhub"],
+    response: `I don't have confirmed delivery information for this demo. Please call Alfredo's at ${RESTAURANT_INFO.phone} to confirm delivery availability and areas.`,
   },
   {
-    topic: "allergens",
-    keywords: ["allergy", "allergies", "allergen", "gluten", "gluten-free", "celiac", "nut", "peanut", "dairy-free", "vegan", "vegetarian"],
-    response:
-      `For food safety, I can't guess about allergens, gluten-free prep, or ingredient substitutions — this demo doesn't have verified data on that. ` +
-      `Please contact the restaurant directly so they can confirm current ingredients and kitchen practices.`,
+    topic: "dietary",
+    keywords: ["allergy", "allergies", "allergen", "gluten", "gluten-free", "celiac", "nut", "peanut", "dairy-free", "vegan"],
+    response: `For food safety, I can't guess about allergens, vegan options, or gluten-free preparation. Please call Alfredo's at ${RESTAURANT_INFO.phone} to confirm.`,
   },
   {
-    topic: "delivery-area",
-    keywords: ["delivery area", "deliver to", "do you deliver", "delivery radius", "delivery zone", "delivery range"],
-    response:
-      `I'm not able to confirm delivery areas or zones in this demo. Please check directly with the restaurant or the delivery platform you're using.`,
+    topic: "kids-meal",
+    keywords: ["kids meal", "kids menu", "children's menu", "childrens menu", "kid's menu"],
+    response: `I don't have confirmed kids menu information for this demo. Please call Alfredo's at ${RESTAURANT_INFO.phone} to ask about kids meals.`,
+  },
+  {
+    topic: "parking",
+    keywords: ["parking", "park"],
+    response: `I don't have confirmed parking information for this demo. Please call Alfredo's at ${RESTAURANT_INFO.phone} to ask about parking.`,
+  },
+  {
+    topic: "payment",
+    keywords: ["credit card", "credit cards", "debit", "cash only", "payment", "pay with", "accept cards"],
+    response: `I don't have confirmed payment method information for this demo. Please call Alfredo's at ${RESTAURANT_INFO.phone} to confirm accepted payment methods.`,
   },
   {
     topic: "prices",
     keywords: ["price", "prices", "cost", "how much", "$", "pricing"],
-    response:
-      `I don't have current, accurate pricing in this demo, so I won't guess. Please confirm menu prices directly with the restaurant.`,
+    response: `I don't have current, accurate pricing in this demo, so I won't guess. Please call Alfredo's at ${RESTAURANT_INFO.phone} to confirm menu prices.`,
   },
   {
     topic: "refunds",
     keywords: ["refund", "refunds", "cancel my order", "cancel order", "wrong order", "missing item", "money back"],
-    response:
-      `I can't process or confirm refunds in this demo. For order issues, please contact the restaurant directly by phone.`,
+    response: `I can't process or confirm refunds in this demo. Please call Alfredo's at ${RESTAURANT_INFO.phone} directly for order issues.`,
   },
   {
     topic: "substitutions",
     keywords: ["substitute", "substitution", "swap", "instead of", "replace the", "can i get without"],
-    response:
-      `I'm not able to confirm ingredient substitutions in this demo — kitchens vary day to day. Please ask the restaurant directly.`,
+    response: `I'm not able to confirm ingredient substitutions in this demo. Please call Alfredo's at ${RESTAURANT_INFO.phone} to ask.`,
   },
   {
     topic: "availability",
     keywords: ["available today", "in stock", "sold out", "still available", "out of", "currently have"],
-    response:
-      `I don't have real-time availability information in this demo. Please call the restaurant to confirm what's available right now.`,
+    response: `I don't have real-time availability information in this demo. Please call Alfredo's at ${RESTAURANT_INFO.phone} to confirm what's available right now.`,
   },
 ];
 
 const FALLBACK_RESPONSE =
   `I'm not sure about that one — this is just a demo with a limited set of pre-written answers. ` +
-  `For anything I can't help with, the best move is to call the restaurant directly.`;
+  `For anything I can't help with, please call Alfredo's at ${RESTAURANT_INFO.phone}.`;
 
 /* -------------------------------------------------------------------------
    Matching logic: simple keyword scoring across knowledge base entries.
@@ -152,7 +270,7 @@ function findBestMatch(userText) {
     entry.keywords.some((kw) => text.includes(kw))
   );
   if (outOfScopeHit) {
-    return { response: outOfScopeHit.response, needsCall: true };
+    return { response: outOfScopeHit.response, cta: "call" };
   }
 
   let best = null;
@@ -169,10 +287,11 @@ function findBestMatch(userText) {
   }
 
   if (best) {
-    return { response: best.response, needsCall: false };
+    const response = typeof best.response === "function" ? best.response(text) : best.response;
+    return { response, cta: best.cta || null };
   }
 
-  return { response: FALLBACK_RESPONSE, needsCall: true };
+  return { response: FALLBACK_RESPONSE, cta: "call" };
 }
 
 /* -------------------------------------------------------------------------
@@ -192,11 +311,20 @@ function appendMessage(text, sender, options = {}) {
   bubble.className = `msg ${sender}`;
   bubble.textContent = text;
 
-  if (options.needsCall) {
+  if (options.cta === "call") {
     const cta = document.createElement("a");
     cta.href = `tel:${RESTAURANT_INFO.phoneHref}`;
     cta.className = "msg-cta";
     cta.textContent = `📞 Call ${RESTAURANT_INFO.name}`;
+    bubble.appendChild(document.createElement("br"));
+    bubble.appendChild(cta);
+  } else if (options.cta === "order") {
+    const cta = document.createElement("a");
+    cta.href = RESTAURANT_INFO.website;
+    cta.target = "_blank";
+    cta.rel = "noopener noreferrer";
+    cta.className = "msg-cta";
+    cta.textContent = "🛒 Order Online";
     bubble.appendChild(document.createElement("br"));
     bubble.appendChild(cta);
   }
@@ -227,12 +355,12 @@ function handleUserMessage(rawText) {
   userInput.value = "";
 
   showTypingIndicator();
-  const { response, needsCall } = findBestMatch(text);
+  const { response, cta } = findBestMatch(text);
 
   // Small delay to feel conversational; purely cosmetic, no network call.
   window.setTimeout(() => {
     hideTypingIndicator();
-    appendMessage(response, "bot", { needsCall });
+    appendMessage(response, "bot", { cta });
   }, 450);
 }
 
@@ -250,7 +378,8 @@ suggestions.addEventListener("click", (e) => {
 // Greet the customer on load.
 window.addEventListener("DOMContentLoaded", () => {
   appendMessage(
-    `Welcome to ${RESTAURANT_INFO.name}! I'm a demo virtual assistant — ask me about our location, phone number, online ordering, or menu items like pizza, subs, salads, and pasta.`,
+    `Welcome to ${RESTAURANT_INFO.name}! I'm a demo virtual assistant — ask me about our location, hours, phone number, ` +
+      `online ordering, or menu categories like ${MENU_CATEGORIES.join(", ")}.`,
     "bot"
   );
 });
